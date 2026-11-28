@@ -19,6 +19,7 @@ import { Route as RtOscillations1RouteImport } from './routes/rt-oscillations-1'
 import { Route as RtPBlock1RouteImport } from './routes/rt-p-block-1'
 import { Route as RtPBlock2RouteImport } from './routes/rt-p-block-2'
 import { Route as RtPhotosynthesis1RouteImport } from './routes/rt-photosynthesis-1'
+import { Route as RtStructuralOrganisation1RouteImport } from './routes/rt-structural-organisation-1'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,12 @@ const RtPhotosynthesis1Route = RtPhotosynthesis1RouteImport.update({
   path: '/rt-photosynthesis-1',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RtStructuralOrganisation1Route =
+  RtStructuralOrganisation1RouteImport.update({
+    id: '/rt-structural-organisation-1',
+    path: '/rt-structural-organisation-1',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/rt-p-block-1': typeof RtPBlock1Route
   '/rt-p-block-2': typeof RtPBlock2Route
   '/rt-photosynthesis-1': typeof RtPhotosynthesis1Route
+  '/rt-structural-organisation-1': typeof RtStructuralOrganisation1Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +102,7 @@ export interface FileRoutesByTo {
   '/rt-p-block-1': typeof RtPBlock1Route
   '/rt-p-block-2': typeof RtPBlock2Route
   '/rt-photosynthesis-1': typeof RtPhotosynthesis1Route
+  '/rt-structural-organisation-1': typeof RtStructuralOrganisation1Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +116,7 @@ export interface FileRoutesById {
   '/rt-p-block-1': typeof RtPBlock1Route
   '/rt-p-block-2': typeof RtPBlock2Route
   '/rt-photosynthesis-1': typeof RtPhotosynthesis1Route
+  '/rt-structural-organisation-1': typeof RtStructuralOrganisation1Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/rt-p-block-1'
     | '/rt-p-block-2'
     | '/rt-photosynthesis-1'
+    | '/rt-structural-organisation-1'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/rt-p-block-1'
     | '/rt-p-block-2'
     | '/rt-photosynthesis-1'
+    | '/rt-structural-organisation-1'
   id:
     | '__root__'
     | '/'
@@ -145,6 +157,7 @@ export interface FileRouteTypes {
     | '/rt-p-block-1'
     | '/rt-p-block-2'
     | '/rt-photosynthesis-1'
+    | '/rt-structural-organisation-1'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +171,7 @@ export interface RootRouteChildren {
   RtPBlock1Route: typeof RtPBlock1Route
   RtPBlock2Route: typeof RtPBlock2Route
   RtPhotosynthesis1Route: typeof RtPhotosynthesis1Route
+  RtStructuralOrganisation1Route: typeof RtStructuralOrganisation1Route
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RtPhotosynthesis1RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rt-structural-organisation-1': {
+      id: '/rt-structural-organisation-1'
+      path: '/rt-structural-organisation-1'
+      fullPath: '/rt-structural-organisation-1'
+      preLoaderRoute: typeof RtStructuralOrganisation1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +267,7 @@ const rootRouteChildren: RootRouteChildren = {
   RtPBlock1Route: RtPBlock1Route,
   RtPBlock2Route: RtPBlock2Route,
   RtPhotosynthesis1Route: RtPhotosynthesis1Route,
+  RtStructuralOrganisation1Route: RtStructuralOrganisation1Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
