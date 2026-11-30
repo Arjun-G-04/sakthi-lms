@@ -60,3 +60,17 @@ export const milestones = sqliteTable("milestones", {
 
 export type MilestoneRow = typeof milestones.$inferSelect;
 export type NewMilestoneRow = typeof milestones.$inferInsert;
+
+export const dailyRoutineLogs = sqliteTable("daily_routine_logs", {
+	date: text("date").primaryKey(), // 'YYYY-MM-DD'
+	trackId: text("track_id").notNull().default("A"), // 'A' | 'B' | 'C'
+	blocksJson: text("blocks_json").notNull(), // JSON string of RoutineBlock[]
+	mistakeLogJson: text("mistake_log_json").notNull().default("[]"), // JSON string of MistakeEntry[]
+	nonNegotiablesJson: text("non_negotiables_json").notNull().default("{}"), // JSON string of NonNegotiableStatus
+	updatedAt: integer("updated_at", { mode: "number" })
+		.notNull()
+		.default(sql`(unixepoch())`),
+});
+
+export type DailyRoutineLogRow = typeof dailyRoutineLogs.$inferSelect;
+export type NewDailyRoutineLogRow = typeof dailyRoutineLogs.$inferInsert;

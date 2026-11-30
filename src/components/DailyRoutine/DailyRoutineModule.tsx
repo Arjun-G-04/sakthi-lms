@@ -1,16 +1,20 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { AlertTriangle, RefreshCw, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	importRoutineLogsFn,
+	loadRoutineLogFn,
+	saveRoutineLogFn,
+} from "#/lib/daily-routine.functions";
+import {
+	createInitialLog,
+	hasLoggedProgress,
+} from "#/lib/daily-routine.shared";
 import { AddBlockModal } from "./AddBlockModal";
 import { BlockDelayModal } from "./BlockDelayModal";
 import { MistakeDiary } from "./MistakeDiary";
 import { RoutineHeader } from "./RoutineHeader";
 import { RoutineTimeline } from "./RoutineTimeline";
-import {
-	createInitialLog,
-	hasLoggedProgress,
-	loadRoutineLog,
-	saveRoutineLog,
-} from "./storage";
+import { collectLocalRoutineLogs } from "./storage";
 import {
 	type DailyRoutineLog,
 	type MistakeEntry,
@@ -40,7 +44,17 @@ export function DailyRoutineModule() {
 	const [log, setLog] = useState<DailyRoutineLog>(() =>
 		createInitialLog(getTodayString(), "A"),
 	);
-	const [isHydrated, setIsHydrated] = useState(false);
+	const [isLoadingDate, setIsLoadingDate] = useState(true);
+	const [loadError, setLoadError] = useState<string | null>(null);
+	const [saveError, setSaveError] = useState<string | null>(null);
+	const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+	// TEMP: Remove in next release after browser localStorage migration
+	const [isSyncing, setIsSyncing] = useState(false);
+	const [syncStatus, setSyncStatus] = useState<{
+		kind: "success" | "info" | "error";
+		text: string;
+	} | null>(null);
 
 	// Modals & confirmation state
 	const [editingBlock, setEditingBlock] = useState<RoutineBlock | null>(null);
@@ -49,18 +63,76 @@ export function DailyRoutineModule() {
 		null,
 	);
 
-	// Load data on client mount and whenever selectedDate changes
-	useEffect(() => {
-		const loaded = loadRoutineLog(selectedDate);
-		setLog(loaded);
-		setIsHydrated(true);
-	}, [selectedDate]);
+	const fetchDateLog = useCallback(
+		(date: string, isCancelled?: () => boolean) => {
+			setIsLoadingDate(true);
+			setLoadError(null);
+			setSaveError(null);
 
-	// Save data whenever log changes (after initial hydration)
+			loadRoutineLogFn({ data: date })
+				.then((loaded) => {
+					if (isCancelled?.()) return;
+					setLog(loaded);
+					setIsLoadingDate(false);
+				})
+				.catch((e) => {
+					console.error("Failed to load routine log from DB", e);
+					if (isCancelled?.()) return;
+					setLoadError("Could not load routine from database.");
+					setIsLoadingDate(false);
+				});
+		},
+		[],
+	);
+
+	// Load data from DB on mount and whenever selectedDate changes
+	useEffect(() => {
+		let cancelled = false;
+		fetchDateLog(selectedDate, () => cancelled);
+		return () => {
+			cancelled = true;
+		};
+	}, [selectedDate, fetchDateLog]);
+
+	// Serialize DB writes in order to prevent out-of-order saves on rapid clicks
 	const persistLog = useCallback((newLog: DailyRoutineLog) => {
 		setLog(newLog);
-		saveRoutineLog(newLog);
+		setSaveError(null);
+		saveQueueRef.current = saveQueueRef.current
+			.catch(() => undefined)
+			.then(() => saveRoutineLogFn({ data: newLog }))
+			.then(() => undefined)
+			.catch((e) => {
+				console.error("Failed to save routine log to DB", e);
+				setSaveError("Failed to save changes to database. Please retry.");
+			});
 	}, []);
+
+	// TEMP: Sync existing browser localStorage logs to DB on button click
+	const handleSyncLocalData = useCallback(async () => {
+		setIsSyncing(true);
+		setSyncStatus(null);
+		try {
+			const localLogs = collectLocalRoutineLogs();
+			if (localLogs.length === 0) {
+				setSyncStatus({ kind: "info", text: "No local logs found" });
+				return;
+			}
+			const result = await importRoutineLogsFn({ data: localLogs });
+			setSyncStatus({
+				kind: "success",
+				text: `Synced ${result.importedCount} (${result.skippedCount} skipped)`,
+			});
+			const refreshed = await loadRoutineLogFn({ data: selectedDate });
+			setLog(refreshed);
+			setLoadError(null);
+		} catch (e) {
+			console.error("Failed to sync local routine logs", e);
+			setSyncStatus({ kind: "error", text: "Sync failed" });
+		} finally {
+			setIsSyncing(false);
+		}
+	}, [selectedDate]);
 
 	// Handle Track Switching with confirmation check
 	const handleSelectTrack = (targetTrackId: TrackId) => {
@@ -195,7 +267,7 @@ export function DailyRoutineModule() {
 	const targetDeepFocusMinutes =
 		TRACK_METAS[log.trackId]?.targetDeepFocusMinutes || 190;
 
-	if (!isHydrated) {
+	if (isLoadingDate) {
 		return (
 			<div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-[#1a2840]/10 bg-[#fdfaf4]/60 p-8">
 				<div className="h-6 w-6 animate-spin rounded-full border-2 border-[#b8872a] border-t-transparent" />
@@ -203,8 +275,74 @@ export function DailyRoutineModule() {
 		);
 	}
 
+	if (loadError) {
+		return (
+			<div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/25 bg-rose-50/70 p-6 text-center">
+				<AlertTriangle className="h-6 w-6 text-rose-600" />
+				<p className="text-sm font-semibold text-[#1a2840]">{loadError}</p>
+				<button
+					type="button"
+					onClick={() => fetchDateLog(selectedDate)}
+					className="inline-flex items-center gap-1.5 rounded-xl bg-[#1a2840] px-4 py-2 text-xs font-bold text-[#fdfaf4] hover:bg-[#1a2840]/90 transition-colors"
+				>
+					<RefreshCw className="h-3.5 w-3.5" />
+					<span>Retry</span>
+				</button>
+			</div>
+		);
+	}
+
 	return (
 		<div className="space-y-6">
+			{/* TEMP: Remove in next release after browser localStorage migration */}
+			<div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#b8872a]/25 bg-[#b8872a]/8 px-4 py-2.5">
+				<span className="text-xs font-medium text-[#1a2840]/80">
+					Have older routine logs in this browser? Sync them into the database.
+				</span>
+				<div className="flex items-center gap-2">
+					{syncStatus && (
+						<span
+							className={`rounded-xl px-2.5 py-1 text-[11px] font-semibold ${
+								syncStatus.kind === "error"
+									? "bg-rose-600/10 text-rose-700"
+									: syncStatus.kind === "info"
+										? "bg-[#1a2840]/10 text-[#1a2840]/80"
+										: "bg-[#2d5a3d]/10 text-[#2d5a3d]"
+							}`}
+						>
+							{syncStatus.text}
+						</span>
+					)}
+					<button
+						type="button"
+						onClick={handleSyncLocalData}
+						disabled={isSyncing}
+						className="inline-flex items-center gap-1.5 rounded-xl border border-[#b8872a]/40 bg-[#fdfaf4] px-3 py-1.5 text-xs font-bold text-[#916518] shadow-xs hover:bg-[#faf6ee] disabled:opacity-50 transition-colors"
+					>
+						<RefreshCw
+							className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`}
+						/>
+						<span>{isSyncing ? "Syncing..." : "Sync Browser Data"}</span>
+					</button>
+				</div>
+			</div>
+
+			{saveError && (
+				<div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+					<span className="flex items-center gap-2">
+						<AlertTriangle className="h-4 w-4 shrink-0" />
+						{saveError}
+					</span>
+					<button
+						type="button"
+						onClick={() => persistLog(log)}
+						className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-700"
+					>
+						Retry Save
+					</button>
+				</div>
+			)}
+
 			{/* Header with Switcher, Track selector, Progress bar */}
 			<RoutineHeader
 				selectedDate={selectedDate}

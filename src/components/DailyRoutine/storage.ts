@@ -1,79 +1,50 @@
-import { type DailyRoutineLog, TRACK_TEMPLATES, type TrackId } from "./types";
+import {
+	DATE_REGEX,
+	hasLoggedProgress,
+	isPlainObject,
+	normalizeRoutineLog,
+} from "#/lib/daily-routine.shared";
+import type { DailyRoutineLog } from "./types";
 
 const STORAGE_PREFIX = "sakthi_routine_log_";
 
-export function getStorageKey(date: string): string {
-	return `${STORAGE_PREFIX}${date}`;
-}
+/**
+ * TEMP: Collects all logged routine entries from browser localStorage for one-time DB sync.
+ * Remove this file in the next release after migration.
+ */
+export function collectLocalRoutineLogs(): DailyRoutineLog[] {
+	if (typeof window === "undefined") return [];
+	const logs: DailyRoutineLog[] = [];
 
-export function createInitialLog(
-	date: string,
-	trackId: TrackId = "A",
-): DailyRoutineLog {
-	const templateBlocks = TRACK_TEMPLATES[trackId] || TRACK_TEMPLATES.A;
-	return {
-		date,
-		trackId,
-		blocks: templateBlocks.map((b) => ({ ...b })),
-		mistakeLog: [],
-		nonNegotiables: {},
-	};
-}
+	for (let i = 0; i < window.localStorage.length; i++) {
+		const key = window.localStorage.key(i);
+		if (!key || !key.startsWith(STORAGE_PREFIX)) continue;
 
-export function loadRoutineLog(
-	date: string,
-	fallbackTrack: TrackId = "A",
-): DailyRoutineLog {
-	if (typeof window === "undefined") {
-		return createInitialLog(date, fallbackTrack);
-	}
+		const raw = window.localStorage.getItem(key);
+		if (!raw) continue;
 
-	try {
-		const raw = window.localStorage.getItem(getStorageKey(date));
-		if (!raw) {
-			return createInitialLog(date, fallbackTrack);
+		try {
+			const parsed = JSON.parse(raw) as unknown;
+			if (
+				!isPlainObject(parsed) ||
+				typeof parsed.date !== "string" ||
+				!DATE_REGEX.test(parsed.date) ||
+				!Array.isArray(parsed.blocks)
+			) {
+				continue;
+			}
+
+			const normalized = normalizeRoutineLog(
+				parsed as Partial<DailyRoutineLog> & { date: string },
+			);
+
+			if (hasLoggedProgress(normalized)) {
+				logs.push(normalized);
+			}
+		} catch {
+			// Skip malformed localStorage entries
 		}
-		const parsed = JSON.parse(raw) as DailyRoutineLog;
-		if (!parsed || !parsed.blocks || !Array.isArray(parsed.blocks)) {
-			return createInitialLog(date, fallbackTrack);
-		}
-		return {
-			...parsed,
-			mistakeLog: Array.isArray(parsed.mistakeLog) ? parsed.mistakeLog : [],
-			nonNegotiables: parsed.nonNegotiables || {},
-		};
-	} catch (e) {
-		console.error("Failed to parse routine log from localStorage", e);
-		return createInitialLog(date, fallbackTrack);
 	}
-}
 
-export function saveRoutineLog(log: DailyRoutineLog): void {
-	if (typeof window === "undefined") return;
-	try {
-		window.localStorage.setItem(getStorageKey(log.date), JSON.stringify(log));
-	} catch (e) {
-		console.error("Failed to save routine log to localStorage", e);
-	}
-}
-
-export function hasLoggedProgress(log: DailyRoutineLog): boolean {
-	if (log.mistakeLog && log.mistakeLog.length > 0) return true;
-	if (
-		log.nonNegotiables &&
-		(log.nonNegotiables.walk ||
-			log.nonNegotiables.fourEggs ||
-			log.nonNegotiables.veggiesFirst ||
-			log.nonNegotiables.zeroReels)
-	) {
-		return true;
-	}
-	return log.blocks.some(
-		(b) =>
-			b.completed ||
-			!!b.actualStart ||
-			!!b.actualEnd ||
-			!!b.delayNote ||
-			b.isCustom,
-	);
+	return logs;
 }

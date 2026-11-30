@@ -22,6 +22,13 @@
       "when": 1780753191205,
       "tag": "0002_brave_psynapse",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795859311325,
+      "tag": "0003_abandoned_anthem",
+      "breakpoints": true
     }
   ]
 }
