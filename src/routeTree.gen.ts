@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiatsMock1RouteImport } from './routes/aiats-mock-1'
 import { Route as IatMock1RouteImport } from './routes/iat-mock-1'
 import { Route as IatMock2RouteImport } from './routes/iat-mock-2'
+import { Route as IatMock3RouteImport } from './routes/iat-mock-3'
 import { Route as RoutineRouteImport } from './routes/routine'
 import { Route as RtBasicConceptsAtom1RouteImport } from './routes/rt-basic-concepts-atom-1'
 import { Route as RtLawsOfMotion1RouteImport } from './routes/rt-laws-of-motion-1'
@@ -40,6 +41,11 @@ const IatMock1Route = IatMock1RouteImport.update({
 const IatMock2Route = IatMock2RouteImport.update({
   id: '/iat-mock-2',
   path: '/iat-mock-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IatMock3Route = IatMock3RouteImport.update({
+  id: '/iat-mock-3',
+  path: '/iat-mock-3',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoutineRoute = RoutineRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/aiats-mock-1': typeof AiatsMock1Route
   '/iat-mock-1': typeof IatMock1Route
   '/iat-mock-2': typeof IatMock2Route
+  '/iat-mock-3': typeof IatMock3Route
   '/routine': typeof RoutineRoute
   '/rt-basic-concepts-atom-1': typeof RtBasicConceptsAtom1Route
   '/rt-laws-of-motion-1': typeof RtLawsOfMotion1Route
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/aiats-mock-1': typeof AiatsMock1Route
   '/iat-mock-1': typeof IatMock1Route
   '/iat-mock-2': typeof IatMock2Route
+  '/iat-mock-3': typeof IatMock3Route
   '/routine': typeof RoutineRoute
   '/rt-basic-concepts-atom-1': typeof RtBasicConceptsAtom1Route
   '/rt-laws-of-motion-1': typeof RtLawsOfMotion1Route
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/aiats-mock-1': typeof AiatsMock1Route
   '/iat-mock-1': typeof IatMock1Route
   '/iat-mock-2': typeof IatMock2Route
+  '/iat-mock-3': typeof IatMock3Route
   '/routine': typeof RoutineRoute
   '/rt-basic-concepts-atom-1': typeof RtBasicConceptsAtom1Route
   '/rt-laws-of-motion-1': typeof RtLawsOfMotion1Route
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/aiats-mock-1'
     | '/iat-mock-1'
     | '/iat-mock-2'
+    | '/iat-mock-3'
     | '/routine'
     | '/rt-basic-concepts-atom-1'
     | '/rt-laws-of-motion-1'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/aiats-mock-1'
     | '/iat-mock-1'
     | '/iat-mock-2'
+    | '/iat-mock-3'
     | '/routine'
     | '/rt-basic-concepts-atom-1'
     | '/rt-laws-of-motion-1'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/aiats-mock-1'
     | '/iat-mock-1'
     | '/iat-mock-2'
+    | '/iat-mock-3'
     | '/routine'
     | '/rt-basic-concepts-atom-1'
     | '/rt-laws-of-motion-1'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   AiatsMock1Route: typeof AiatsMock1Route
   IatMock1Route: typeof IatMock1Route
   IatMock2Route: typeof IatMock2Route
+  IatMock3Route: typeof IatMock3Route
   RoutineRoute: typeof RoutineRoute
   RtBasicConceptsAtom1Route: typeof RtBasicConceptsAtom1Route
   RtLawsOfMotion1Route: typeof RtLawsOfMotion1Route
@@ -215,6 +228,13 @@ declare module '@tanstack/react-router' {
       path: '/iat-mock-2'
       fullPath: '/iat-mock-2'
       preLoaderRoute: typeof IatMock2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/iat-mock-3': {
+      id: '/iat-mock-3'
+      path: '/iat-mock-3'
+      fullPath: '/iat-mock-3'
+      preLoaderRoute: typeof IatMock3RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/routine': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   AiatsMock1Route: AiatsMock1Route,
   IatMock1Route: IatMock1Route,
   IatMock2Route: IatMock2Route,
+  IatMock3Route: IatMock3Route,
   RoutineRoute: RoutineRoute,
   RtBasicConceptsAtom1Route: RtBasicConceptsAtom1Route,
   RtLawsOfMotion1Route: RtLawsOfMotion1Route,

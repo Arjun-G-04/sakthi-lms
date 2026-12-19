@@ -4,17 +4,17 @@ This document defines the architecture, standard patterns, and implementation ch
 
 ---
 
-## 📐 1. Architecture & File Splitting (500-Line Limit)
-To strictly adhere to the codebase rule that **no source file exceeds 500 lines**, all mock tests with exactly 60 questions must split their data and layout components. 
+## 1. Architecture & File Splitting (500-Line Limit)
+To strictly adhere to the codebase rule that **no source file exceeds 500 lines**, split large question banks across multiple files under `src/components/<TestName>Simulator/questions/` (by part for single-subject tests, or by subject for multi-subject mocks).
 
-For a new test, we use the unified components from `src/components/CbtSimulator/` instead of duplicating simulator/scorecard/math-text UI code. Only the question bank needs to be created in a dedicated folder under `src/components/` (e.g., `src/components/WavesSimulator/`):
+Reuse the unified components from `src/components/CbtSimulator/` instead of duplicating simulator, scorecard, or math-text UI code:
 
 ```
-src/components/WavesSimulator/
-└── questions/            # Split question bank
-    ├── part1.ts          # Questions 1–30 (exports wavesQuestionsPart1)
-    ├── part2.ts          # Questions 31–60 (exports wavesQuestionsPart2)
-    └── index.ts          # Exports consolidated wavesQuestions array
+src/components/<TestName>Simulator/
+└── questions/
+    ├── <chunk-1>.ts      # e.g. part1.ts/part2.ts or physics.ts/chemistry.ts/...
+    ├── <chunk-n>.ts
+    └── index.ts          # Exports consolidated questions array (and sections/chapters if applicable)
 ```
 
 ### Data Interface for Questions:
@@ -32,7 +32,7 @@ export interface Question {
 
 ---
 
-## 🧮 2. LaTeX Math Rendering
+## 2. LaTeX Math Rendering
 * **Parser Component**: Always use the `<MathText text={...} />` component from `src/components/CbtSimulator/MathText.tsx`. It parses inline `$ ... $` and display `$$ ... $$` math blocks and renders them using `katex.renderToString`. This avoids hydration drift and ensures fast client-side rendering.
 * **Biome Suppression**: Inside `MathText.tsx`, suppress biome lint rules for `dangerouslySetInnerHTML` and `noArrayIndexKey` using a single space-separated comment line preceding the element:
   ```tsx
@@ -53,10 +53,10 @@ export interface Question {
 
 ---
 
-## 🔒 3. Session Locking & Timer Rules
+## 3. Session Locking & Timer Rules
 Mock tests must run as isolated **Sessions**:
 1. **Start Screen**: If `isStarted` state is false, render an initialization page displaying instructions, parameters, and a "Start Test Session" button. The timer does not tick here.
-2. **Countdown Timer**: The countdown timer (60 minutes for 60 questions) ticks in seconds and only runs when `isStarted === true` and `isSubmitted === false`.
+2. **Countdown Timer**: The countdown timer (configured via `durationMinutes` to match the exam format) ticks in seconds and only runs when `isStarted === true` and `isSubmitted === false`.
 3. **Auto-Submit**: When the timer reaches 0, the simulator must automatically submit the test, logging the outcomes and rendering the scorecard.
 4. **Tab Closure Protection**: Warn users against accidental tab closure/reload by attaching a `beforeunload` listener while a test session is active:
   ```typescript
@@ -76,10 +76,11 @@ Mock tests must run as isolated **Sessions**:
 
 ---
 
-## 📝 4. Database Logging & Scoring
-* **Scoring Rules**: Compute scores using the NEET marking scheme: `+4` for correct choice, `-1` for incorrect choice, and `0` for unattempted questions.
+## 4. Database Logging & Scoring
+* **Scoring Rules**: Compute scores using `+4` for correct choice, `-1` for incorrect choice, and `0` for unattempted questions.
 * **Database Clamping**: SQLite schemas require score fields to be non-negative. Clamp scores to `0` using `Math.max(0, scoredMarks)` when submitting to prevent SQLite schema errors.
-* **Duration Logging**: Always log the **maximum allowed duration** (60 minutes) in `durationMinutes`, rather than the utilized/elapsed time.
+* **Duration Logging**: Always log the **maximum allowed duration** in `durationMinutes` (matching the test's configured limit), rather than the utilized/elapsed time.
+* **Test Category (`testType`)**: Set `testType` explicitly to match the test category. For IAT mock tests, always set `testType="IAT-Mock"`.
 * **Save Payload**: Wrap the server function invocation payload in `{ data: { ... } }`:
   ```typescript
   await addTestPerformance({
@@ -97,7 +98,7 @@ Mock tests must run as isolated **Sessions**:
 
 ---
 
-## 🎨 5. UI & Styling Best Practices
+## 5. UI & Styling Best Practices
 * **Focus Ring Clipping**: To prevent focus rings (`ring-2 ring-offset-2`) on boundary items from clipping inside scrollable grids, always add at least `p-1.5` padding to the `overflow-y-auto` container:
   ```tsx
   <div className="grid grid-cols-5 gap-2 max-h-[300px] overflow-y-auto p-1.5">
@@ -107,7 +108,7 @@ Mock tests must run as isolated **Sessions**:
 
 ---
 
-## 🚀 6. Page Route & Mount Guard (Hydration Boundary Safety)
+## 6. Page Route & Mount Guard (Hydration Boundary Safety)
 To prevent hydration mismatches from browser-only timers and API hooks, route components (e.g., `src/routes/rt-waves-1.tsx`) must wrap the simulator inside a client-side mount check:
 
 ```typescript
