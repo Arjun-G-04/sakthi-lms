@@ -8,7 +8,7 @@ import { Scorecard } from "./Scorecard";
 import { SubmitModal } from "./SubmitModal";
 import type { Question, QuestionStatus, SectionInfo } from "./types";
 
-interface CbtSimulatorProps {
+export interface CbtSimulatorProps {
 	testName: string;
 	subtitle: string;
 	chaptersCovered: string[];

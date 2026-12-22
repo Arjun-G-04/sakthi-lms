@@ -317,7 +317,7 @@ export function Scorecard({
 												{q.id}
 											</span>
 											<div className="space-y-2 flex-1">
-												<p className="body-serif text-xs sm:text-sm font-semibold text-[#1a2840] leading-relaxed">
+												<p className="body-serif text-xs sm:text-sm font-semibold text-[#1a2840] leading-relaxed whitespace-pre-line">
 													<MathText text={q.text} />
 												</p>
 												<div className="flex items-center gap-2 pt-1">

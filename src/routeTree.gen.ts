@@ -16,6 +16,7 @@ import { Route as IatMock2RouteImport } from './routes/iat-mock-2'
 import { Route as IatMock3RouteImport } from './routes/iat-mock-3'
 import { Route as RoutineRouteImport } from './routes/routine'
 import { Route as RtBasicConceptsAtom1RouteImport } from './routes/rt-basic-concepts-atom-1'
+import { Route as RtCellCycle1RouteImport } from './routes/rt-cell-cycle-1'
 import { Route as RtLawsOfMotion1RouteImport } from './routes/rt-laws-of-motion-1'
 import { Route as RtOscillations1RouteImport } from './routes/rt-oscillations-1'
 import { Route as RtPBlock1RouteImport } from './routes/rt-p-block-1'
@@ -58,6 +59,11 @@ const RtBasicConceptsAtom1Route = RtBasicConceptsAtom1RouteImport.update({
   path: '/rt-basic-concepts-atom-1',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RtCellCycle1Route = RtCellCycle1RouteImport.update({
+  id: '/rt-cell-cycle-1',
+  path: '/rt-cell-cycle-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RtLawsOfMotion1Route = RtLawsOfMotion1RouteImport.update({
   id: '/rt-laws-of-motion-1',
   path: '/rt-laws-of-motion-1',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/iat-mock-3': typeof IatMock3Route
   '/routine': typeof RoutineRoute
   '/rt-basic-concepts-atom-1': typeof RtBasicConceptsAtom1Route
+  '/rt-cell-cycle-1': typeof RtCellCycle1Route
   '/rt-laws-of-motion-1': typeof RtLawsOfMotion1Route
   '/rt-oscillations-1': typeof RtOscillations1Route
   '/rt-p-block-1': typeof RtPBlock1Route
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/iat-mock-3': typeof IatMock3Route
   '/routine': typeof RoutineRoute
   '/rt-basic-concepts-atom-1': typeof RtBasicConceptsAtom1Route
+  '/rt-cell-cycle-1': typeof RtCellCycle1Route
   '/rt-laws-of-motion-1': typeof RtLawsOfMotion1Route
   '/rt-oscillations-1': typeof RtOscillations1Route
   '/rt-p-block-1': typeof RtPBlock1Route
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/iat-mock-3': typeof IatMock3Route
   '/routine': typeof RoutineRoute
   '/rt-basic-concepts-atom-1': typeof RtBasicConceptsAtom1Route
+  '/rt-cell-cycle-1': typeof RtCellCycle1Route
   '/rt-laws-of-motion-1': typeof RtLawsOfMotion1Route
   '/rt-oscillations-1': typeof RtOscillations1Route
   '/rt-p-block-1': typeof RtPBlock1Route
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/iat-mock-3'
     | '/routine'
     | '/rt-basic-concepts-atom-1'
+    | '/rt-cell-cycle-1'
     | '/rt-laws-of-motion-1'
     | '/rt-oscillations-1'
     | '/rt-p-block-1'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/iat-mock-3'
     | '/routine'
     | '/rt-basic-concepts-atom-1'
+    | '/rt-cell-cycle-1'
     | '/rt-laws-of-motion-1'
     | '/rt-oscillations-1'
     | '/rt-p-block-1'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/iat-mock-3'
     | '/routine'
     | '/rt-basic-concepts-atom-1'
+    | '/rt-cell-cycle-1'
     | '/rt-laws-of-motion-1'
     | '/rt-oscillations-1'
     | '/rt-p-block-1'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   IatMock3Route: typeof IatMock3Route
   RoutineRoute: typeof RoutineRoute
   RtBasicConceptsAtom1Route: typeof RtBasicConceptsAtom1Route
+  RtCellCycle1Route: typeof RtCellCycle1Route
   RtLawsOfMotion1Route: typeof RtLawsOfMotion1Route
   RtOscillations1Route: typeof RtOscillations1Route
   RtPBlock1Route: typeof RtPBlock1Route
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RtBasicConceptsAtom1RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rt-cell-cycle-1': {
+      id: '/rt-cell-cycle-1'
+      path: '/rt-cell-cycle-1'
+      fullPath: '/rt-cell-cycle-1'
+      preLoaderRoute: typeof RtCellCycle1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rt-laws-of-motion-1': {
       id: '/rt-laws-of-motion-1'
       path: '/rt-laws-of-motion-1'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   IatMock3Route: IatMock3Route,
   RoutineRoute: RoutineRoute,
   RtBasicConceptsAtom1Route: RtBasicConceptsAtom1Route,
+  RtCellCycle1Route: RtCellCycle1Route,
   RtLawsOfMotion1Route: RtLawsOfMotion1Route,
   RtOscillations1Route: RtOscillations1Route,
   RtPBlock1Route: RtPBlock1Route,
